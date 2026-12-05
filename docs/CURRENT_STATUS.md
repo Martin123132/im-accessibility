@@ -31,7 +31,7 @@ New users should not be directed through developer commands as an accessible pro
 1. Retest discovery speech on Windows and complete human assistive-technology and display-scaling review.
 2. Establish publisher signing and verify the actual Internet-download/SmartScreen experience, without bypassing security prompts.
 3. Host the exact matching FFmpeg source parts and rebuild appendix alongside any authorised binary; verify recipient downloads and checksums.
-4. Record remaining physical acceptance, including post-Stop audible restoration for the rebuilt-runtime package, reconnect and DHCP-renewal behaviour. Automated tests and file hashes do not replace those observations.
+4. Recovery 2.4.6 already passed physical picture, TV audio, and audible laptop audio restoration after Stop. Reconnect after finding and saving the changed TV address also passed. This does not verify automatic recovery from a controlled DHCP renewal.
 
 The original project licence and third-party notices are unchanged. No new binary publication is authorised by restoring public source access.
 
