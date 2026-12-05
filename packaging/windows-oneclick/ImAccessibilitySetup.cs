@@ -261,6 +261,7 @@ namespace ImAccessibilityInstaller {
    output.AccessibleDescription="Read-only log of installed files and any errors.";
    Controls.Add(output);
    ApplyPalette();
+   Microsoft.Win32.SystemEvents.UserPreferenceChanged+=OnUserPreferenceChanged;
    try{
     string action=InstallCore.InstallerAction();
     if(action=="open"){
@@ -283,16 +284,27 @@ namespace ImAccessibilityInstaller {
    base.OnSystemColorsChanged(e);
    if(heading!=null)ApplyPalette();
   }
+  protected override void Dispose(bool disposing){
+   if(disposing)Microsoft.Win32.SystemEvents.UserPreferenceChanged-=OnUserPreferenceChanged;
+   base.Dispose(disposing);
+  }
+  void OnUserPreferenceChanged(object sender,Microsoft.Win32.UserPreferenceChangedEventArgs e){
+   if(!IsHandleCreated||IsDisposed)return;
+   // Read the contrast flag after Windows Forms has processed the notification.
+   try{BeginInvoke(new Action(()=>{if(!IsDisposed)ApplyPalette();}));}
+   catch(InvalidOperationException){/* Window closed during notification. */}
+  }
   void ApplyPalette(){
    bool contrast=SystemInformation.HighContrast;
-   BackColor=contrast?SystemColors.Window:Color.FromArgb(247,249,251);
-   ForeColor=contrast?SystemColors.WindowText:Color.FromArgb(25,44,59);
-   heading.ForeColor=contrast?SystemColors.WindowText:Color.FromArgb(22,85,129);
+   BackColor=contrast?Color.FromArgb(SystemColors.Window.ToArgb()):Color.FromArgb(247,249,251);
+   ForeColor=contrast?Color.FromArgb(SystemColors.WindowText.ToArgb()):Color.FromArgb(25,44,59);
+   heading.ForeColor=contrast?Color.FromArgb(SystemColors.WindowText.ToArgb()):Color.FromArgb(22,85,129);
    install.FlatStyle=contrast?FlatStyle.System:FlatStyle.Flat;
    install.BackColor=contrast?SystemColors.Control:Color.FromArgb(14,91,133);
    install.ForeColor=contrast?SystemColors.ControlText:Color.White;
    install.UseVisualStyleBackColor=contrast;
    install.FlatAppearance.BorderSize=contrast?1:0;
+   Invalidate(true);
   }
   public object AccessibilityReport(){
    Control[] order={open,install};

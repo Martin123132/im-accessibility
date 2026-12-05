@@ -198,6 +198,7 @@ if(op=="start"&&File.Exists(encoderProfile)){
    log.AccessibleDescription="Read-only log of setup, discovery, and streaming status.";
    state.AccessibleName="LG television setup status";
    ApplyPalette();
+   Microsoft.Win32.SystemEvents.UserPreferenceChanged+=OnUserPreferenceChanged;
        presentationPoll.Interval=1800;
     presentationPoll.Tick+=(sender,e)=>ProbeDesktopReady();
     healthPoll.Interval=4000;healthPoll.Tick+=(s,e)=>Status();
@@ -248,13 +249,23 @@ if(op=="start"&&File.Exists(encoderProfile)){
    base.OnSystemColorsChanged(e);
    if(sectionLabels!=null)ApplyPalette();
   }
+  protected override void Dispose(bool disposing){
+   if(disposing)Microsoft.Win32.SystemEvents.UserPreferenceChanged-=OnUserPreferenceChanged;
+   base.Dispose(disposing);
+  }
+  void OnUserPreferenceChanged(object sender,Microsoft.Win32.UserPreferenceChangedEventArgs e){
+   if(!IsHandleCreated||IsDisposed)return;
+   // Read the contrast flag after Windows Forms has processed the notification.
+   try{BeginInvoke(new Action(()=>{if(!IsDisposed)ApplyPalette();}));}
+   catch(InvalidOperationException){/* Window closed during notification. */}
+  }
   void ApplyPalette(){
    bool contrast=SystemInformation.HighContrast;
-   BackColor=contrast?SystemColors.Window:Color.FromArgb(247,249,250);
-   ForeColor=contrast?SystemColors.WindowText:Color.FromArgb(28,42,56);
-   foreach(var label in sectionLabels)label.ForeColor=contrast?SystemColors.WindowText:Color.FromArgb(24,75,112);
-   foreach(var label in bodyLabels)label.ForeColor=contrast?SystemColors.WindowText:Color.FromArgb(34,48,61);
-   bar.BackColor=second.BackColor=contrast?SystemColors.WindowText:Color.Silver;
+   BackColor=contrast?Color.FromArgb(SystemColors.Window.ToArgb()):Color.FromArgb(247,249,250);
+   ForeColor=contrast?Color.FromArgb(SystemColors.WindowText.ToArgb()):Color.FromArgb(28,42,56);
+   foreach(var label in sectionLabels)label.ForeColor=contrast?Color.FromArgb(SystemColors.WindowText.ToArgb()):Color.FromArgb(24,75,112);
+   foreach(var label in bodyLabels)label.ForeColor=contrast?Color.FromArgb(SystemColors.WindowText.ToArgb()):Color.FromArgb(34,48,61);
+   bar.BackColor=second.BackColor=contrast?Color.FromArgb(SystemColors.WindowText.ToArgb()):Color.Silver;
    foreach(var b in new[]{find,save,start}){
     // System rendering supplies the user's button, disabled and keyboard-focus colours.
     b.FlatStyle=contrast?FlatStyle.System:FlatStyle.Flat;
@@ -263,6 +274,7 @@ if(op=="start"&&File.Exists(encoderProfile)){
     b.UseVisualStyleBackColor=contrast;
     b.FlatAppearance.BorderSize=contrast?1:0;
    }
+   Invalidate(true);
   }
   void Log(string message){log.AppendText("\r\n"+DateTime.Now.ToString("HH:mm:ss")+"  "+message);}
   void Initialize(){
