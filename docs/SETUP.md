@@ -72,7 +72,8 @@ Open **http://127.0.0.1:43191** on the same PC. The Desk has no browser Send rou
 | --- | --- |
 | PowerShell refuses npm | Use **npm.cmd** |
 | lgtv2 cannot be found | Run the pinned npm ci in the cast folder |
-| TV stream will not start | FFmpeg, LAN IP, trusted-device pairing and configured Windows task |
+| A TV that worked before no longer connects | Stop the old session, turn on the TV, select **Find TVs**, choose your own TV, confirm and **Save selected TV**, then Start again. If your router assigned the TV a new local address, discovery finds it but does not save it automatically. Do not select a receiver you do not recognise. |
+| TV stream will not start after selecting and saving | Check that the PC and TV are on the same trusted local network, then accept the TV's connection prompt if it appears. |
 | Codex executable missing | Set **PC_BRIDGE_CODEX_EXE** or ensure codex is on PATH |
 | Thread lookup times out | Retry read-only discovery; never pick a guessed research thread |
 | Snapshot tests skipped | No fresh live HLS stream was available; this is expected in source-only CI |
