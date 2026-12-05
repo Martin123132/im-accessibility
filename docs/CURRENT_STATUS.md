@@ -1,6 +1,8 @@
-# Current version and acceptance — 11 November 2026
+# Current version and acceptance
 
-The current source is **Recovery 2.4.5**, including the in-place updater. The owner reports the installed **2.4.4** app working. No GitHub source update replaces that installation automatically.
+**Recovery 2.4.6 is the current private installer candidate.** It fixes first-run focus after a manual Find TVs scan. The results list exposes the result count or error without selecting a TV; moving elsewhere during a scan keeps focus where you left it. The Windows source suite passed 279 checks with two expected live-stream skips and no failures. The candidate bundled 113 verified files. This is not a published installer or a new physical TV compatibility claim.
+
+The prior Recovery 2.4.5 package adds in-place updating. The recorded physical picture and speaker result below is from Recovery 2.4.4. GitHub source updates do not replace an existing installation.
 
 | Item | Latest evidence |
 | --- | --- |
@@ -10,7 +12,7 @@ The current source is **Recovery 2.4.5**, including the in-place updater. The ow
 | Packaged install/uninstall | 23 guarded checks; separate real Windows 11 account also passed the ordinary update, reopen and uninstall paths. |
 | LG picture and sound | Owner confirmed 2.4.4 Windows VM picture and LG-speaker sound, and subsequently reported the laptop installation working. 2.4.5 TV/audio/discovery code and runtime executables are unchanged. |
 | FFmpeg provenance | The specific libzvbi/LittleCMS findings were addressed in the rebuilt runtime; pinned build evidence, notices, source archives and reconstruction instructions are retained. |
-| Accessibility | Real NVDA focus/control/dialog checks were recorded. Discovery completion was not automatically announced; that acceptance item remains open. Human usability, high contrast and 200% scaling acceptance remain open. |
+| Accessibility | Real NVDA focus/control/dialog checks were recorded. Discovery completion was not automatically announced in 2.4.4. The 2.4.6 Windows regression checks the accessible result and guarded focus handoff; live speech still needs its own acceptance. Human usability, high contrast and 200% scaling acceptance remain open. |
 | Public installer | Not published. Existing GitHub package releases remain drafts. Source availability is not a claim that a general installer release has passed acceptance. |
 
 ## Using the current private installer
@@ -21,7 +23,7 @@ New users should not be directed through developer commands as an accessible pro
 
 ## Remaining public-installer checks
 
-1. Correct and retest the observed asynchronous discovery announcement; complete human assistive-technology and display-scaling review.
+1. Retest discovery speech on Windows and complete human assistive-technology and display-scaling review.
 2. Establish publisher signing and verify the actual Internet-download/SmartScreen experience, without bypassing security prompts.
 3. Host the exact matching FFmpeg source parts and rebuild appendix alongside any authorised binary; verify recipient downloads and checksums.
 4. Record remaining physical acceptance, including post-Stop audible restoration for the rebuilt-runtime package, reconnect and DHCP-renewal behaviour. Automated tests and file hashes do not replace those observations.

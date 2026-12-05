@@ -50,7 +50,12 @@ function main(setup,output,ffprobe){
   }
   const a11y=JSON.parse(gui(path.join(app,'ImAccessibility.exe'),'--accessibility-selftest','accessibility',/"allNamed":true/));
   assert.equal(a11y.tabOrderValid,true);assert.equal(a11y.allTabStops,true);
-  if(rebuilt){assert.match(a11y.window,/Recovery 2\.4\.5/);checks.push('distinct-recovery-2.4.5-title');}
+  if(rebuilt){
+   const release=/^recovery(\d+\.\d+\.\d+)-/.exec(packageManifest.buildId);
+   assert.ok(release,'Expected a versioned recovery build ID');
+   assert.ok(a11y.window.includes('Recovery '+release[1]+' Private Preview'),'App title must match the package build');
+   checks.push('distinct-recovery-'+release[1]+'-title');
+  }
   const guardianStatus=node(`const cp=require('node:child_process'),path=require('node:path');const r=cp.spawnSync(path.join(process.env.SystemRoot,'System32/WindowsPowerShell/v1.0/powershell.exe'),['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',${JSON.stringify(path.join(app,'audio-guard-task.ps1'))},'-Action','Status'],{encoding:'utf8',windowsHide:true,timeout:12000});if(r.status!==0)throw Error(r.stderr);console.log(r.stdout);`);
   assert.equal(JSON.parse(guardianStatus).installed,false);checks.push('packaged-audio-guardian-status');
   const first=path.join(app,'first-run.cjs');

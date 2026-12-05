@@ -103,6 +103,7 @@ if(op=="start"&&File.Exists(encoderProfile)){
  }
  class MainWindow:Form {
   ComboBox adapters=new ComboBox();
+  const string TvListName="Televisions found on your Wi-Fi";
   ListBox televisions=new ListBox();
   TextBox tvIP=new TextBox(),log=new TextBox();
   CheckBox confirm=new CheckBox(),sound=new CheckBox();
@@ -113,9 +114,14 @@ if(op=="start"&&File.Exists(encoderProfile)){
    readonly System.Windows.Forms.Timer presentationPoll=new System.Windows.Forms.Timer();
    int presentationTries;bool presentationBusy,commandBusy;
    readonly System.Windows.Forms.Timer healthPoll=new System.Windows.Forms.Timer();
-  public MainWindow(){
+  readonly Func<Control> currentKeyboardFocus;
+  readonly Action<Control> moveKeyboardFocus;
+  public MainWindow():this(true,null,null){}
+  internal MainWindow(bool connectOnLoad,Func<Control> currentFocus,Action<Control> moveFocus){
+   currentKeyboardFocus=currentFocus??(()=>ContainsFocus?ActiveControl:null);
+   moveKeyboardFocus=moveFocus??(control=>{if(control.CanFocus)control.Focus();});
 #if REBUILT_FFMPEG_PRIVATE
-   Text="I'm-accessibility - Recovery 2.4.5 Private Preview";
+   Text="I'm-accessibility - Recovery 2.4.6 Private Preview";
 #else
    Text="I'm-accessibility - Recovery 2.2 Private Preview";
 #endif
@@ -154,10 +160,10 @@ if(op=="start"&&File.Exists(encoderProfile)){
    uninstall.Text="Uninstall";uninstall.SetBounds(617,677,104,44);Controls.Add(uninstall);
    start.Click+=(s,e)=>StartTV();stop.Click+=(s,e)=>StopTV();status.Click+=(s,e)=>Status();
    uninstall.Click+=(s,e)=>Uninstall();
-   find.Click+=(s,e)=>FindTVs();televisions.SelectedIndexChanged+=(s,e)=>SelectTV();
+   find.Click+=async (s,e)=>await FindTVs(true);televisions.SelectedIndexChanged+=(s,e)=>SelectTV();
    adapters.SelectedIndexChanged+=(s,e)=>{
     if(initializing)return;
-    televisions.Items.Clear();tvIP.Text="Select a TV above";confirm.Checked=false;
+    televisions.Items.Clear();televisions.AccessibleName=TvListName;tvIP.Text="Select a TV above";confirm.Checked=false;
     confirm.Enabled=false;save.Enabled=false;editingSetup=true;start.Enabled=false;
     state.Text="Choose Find TVs to scan this network.";
    };
@@ -169,7 +175,7 @@ if(op=="start"&&File.Exists(encoderProfile)){
    adapters.AccessibleDescription="Select the private Wi-Fi or Ethernet network where the TV is connected.";
    find.TabIndex=1;find.AccessibleName="Find TVs on selected Wi-Fi";
    find.AccessibleDescription="Read-only local discovery. No TV launch, pairing or system changes.";
-   televisions.TabIndex=2;televisions.AccessibleName="Televisions found on your Wi-Fi";
+   televisions.TabIndex=2;televisions.AccessibleName=TvListName;
    televisions.AccessibleDescription="Select an LG webOS TV. Other discovered devices may not support Windows desktop streaming yet.";
    tvIP.TabIndex=3;tvIP.TabStop=true;tvIP.AccessibleName="LG television IPv4 address";
    tvIP.AccessibleDescription="Filled automatically when you select a discovered TV. No typing required.";
@@ -193,7 +199,7 @@ if(op=="start"&&File.Exists(encoderProfile)){
        presentationPoll.Interval=1800;
     presentationPoll.Tick+=(sender,e)=>ProbeDesktopReady();
     healthPoll.Interval=4000;healthPoll.Tick+=(s,e)=>Status();
-    Load+=(s,e)=>{Initialize();healthPoll.Start();};
+    if(connectOnLoad)Load+=(s,e)=>{Initialize();healthPoll.Start();};
     FormClosed+=(s,e)=>{presentationPoll.Stop();presentationPoll.Dispose();healthPoll.Stop();healthPoll.Dispose();};
     FormClosing+=(s,e)=>{
      if(allowClose||e.CloseReason!=CloseReason.UserClosing)return;
@@ -268,7 +274,7 @@ if(op=="start"&&File.Exists(encoderProfile)){
      }
     }else if(adapters.Items.Count==1){
      state.Text="Ready to find TVs...";
-     BeginInvoke(new Action(()=>FindTVs()));
+     BeginInvoke(new Action(async ()=>await FindTVs(false)));
     }else if(adapters.Items.Count>1){
      state.Text="Choose your PC network, then Find TVs.";
     }else{state.Text="Connect your PC to a local network, then retry.";find.Enabled=false;}
@@ -276,19 +282,22 @@ if(op=="start"&&File.Exists(encoderProfile)){
    }catch(Exception ex){Log("Setup check: "+ex.Message);start.Enabled=false;save.Enabled=false;}
    finally{initializing=false;}
   }
-  async void FindTVs(){
+  internal async Task FindTVs(bool userInitiated,Func<string,Task<string>> discover=null){
    var selected=adapters.SelectedItem as Adapter;
    if(scanning||commandBusy||!setupIdle)return;
    if(selected==null){state.Text="Choose a PC network first.";return;}
-   scanning=true;editingSetup=true;start.Enabled=false;find.Enabled=false;adapters.Enabled=false;televisions.Enabled=false;
+   bool handOffFocus=userInitiated&&currentKeyboardFocus()==find;
+   // Keep the search button focusable while busy. The scanning guard prevents
+   // re-entry, and the completion handoff must not interrupt someone who tabs away.
+   scanning=true;editingSetup=true;start.Enabled=false;adapters.Enabled=false;televisions.Enabled=false;
    televisions.Items.Clear();tvIP.Text="Searching...";confirm.Checked=false;
-   confirm.Enabled=false;save.Enabled=false;state.Text="Searching TVs on your Wi-Fi...";
+   confirm.Enabled=false;save.Enabled=false;SetDiscoveryStatus("Searching TVs on your Wi-Fi...");
    try{
     var data=new Dictionary<string,object>{{"adapterName",selected.Name},{"localIp",selected.IP}};
     string input=new JavaScriptSerializer().Serialize(data);
-    string raw=await Task.Run(()=>Engine.Run("discover",input,false));
+    string raw=discover==null?await Task.Run(()=>Engine.Run("discover",input,false)):await discover(input);
     if(Disposing||IsDisposed)return;
-    if(adapters.SelectedItem!=selected){state.Text="Network changed. Scan again.";return;}
+    if(adapters.SelectedItem!=selected){SetDiscoveryStatus("Network changed. Scan again.");return;}
     var reply=Engine.Parse(raw);
     var warnings=reply.ContainsKey("warnings")?reply["warnings"] as ArrayList:null;
     if(warnings!=null)foreach(object warning in warnings)Log(Convert.ToString(warning));
@@ -302,13 +311,30 @@ if(op=="start"&&File.Exists(encoderProfile)){
      televisions.Items.Add(new FoundTV{IP=address,Name=Engine.Field(device,"name"),
       Brand=Engine.Field(device,"brand"),Kind=Engine.Field(device,"kind")});
     }
-    tvIP.Text="Select a TV above";
-    state.Text=televisions.Items.Count==0?"No TVs found. Try Find TVs again.":
-     televisions.Items.Count+" device(s) found. Select your TV.";
+    int count=televisions.Items.Count;
+    SetDiscoveryStatus(count==0?"No TVs found. Shift+Tab to try Find TVs again.":
+     count==1?"1 device found. Use the arrow keys to choose.":count+" devices found. Use the arrow keys to choose.");
     if(televisions.Items.Count==0)Log("No TV announced itself; some networks block discovery even when TVs are online.");
     else Log("Found "+televisions.Items.Count+" TV/receiver device(s). Select from the list.");
-   }catch(Exception ex){state.Text="TV discovery unavailable.";Log("Find TVs: "+ex.Message);}
-   finally{scanning=false;if(!IsDisposed){find.Enabled=setupIdle;adapters.Enabled=setupIdle;televisions.Enabled=setupIdle;}}
+   }catch(Exception ex){
+    if(!Disposing&&!IsDisposed){
+     SetDiscoveryStatus("TV discovery unavailable. Shift+Tab to retry.");
+     Log("Find TVs: "+ex.Message);
+    }
+   }finally{
+    scanning=false;
+    if(!Disposing&&!IsDisposed){
+     tvIP.Text="Select a TV above";
+     find.Enabled=setupIdle&&adapters.Items.Count>0;adapters.Enabled=setupIdle;televisions.Enabled=setupIdle;
+     if(handOffFocus&&currentKeyboardFocus()==find&&televisions.Enabled)moveKeyboardFocus(televisions);
+    }
+   }
+  }
+  void SetDiscoveryStatus(string message){
+   state.Text=message;
+   // A real focus event exposes the outcome to readers which ignore label changes.
+   // Keep the result discoverable by tabbing even when focus is elsewhere.
+   televisions.AccessibleName=TvListName+". "+message;
   }
   void SelectTV(){
    if(scanning||commandBusy)return;
@@ -442,7 +468,7 @@ if(op=="start"&&File.Exists(encoderProfile)){
     bool idle=mode=="not-started"||mode=="stopped"||mode=="stale";
     bool audioPending=d.ContainsKey("audioPending")&&d["audioPending"] is bool&&(bool)d["audioPending"];
     setupIdle=Engine.ReadyToClose(d);
-    adapters.Enabled=setupIdle&&!scanning;find.Enabled=setupIdle&&!scanning&&adapters.Items.Count>0;
+    adapters.Enabled=setupIdle&&!scanning;find.Enabled=setupIdle&&adapters.Items.Count>0;
     televisions.Enabled=setupIdle&&!scanning;
     var chosen=televisions.SelectedItem as FoundTV;
     confirm.Enabled=editingSetup&&setupIdle&&!scanning&&chosen!=null&&chosen.IsLG;

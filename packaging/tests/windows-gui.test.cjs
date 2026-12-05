@@ -114,3 +114,19 @@ class Selection {
   assert.equal(run.status,0,run.stdout+run.stderr);assert.match(run.stdout,/PASS preserved-settings/);
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 });
+
+test('compiled discovery exposes success, empty and failed results without stealing focus',{skip:process.platform!=='win32'},()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'imaccess-discovery-')),packaging=path.resolve(__dirname,'..');
+ const csc=path.join(process.env.WINDIR,'Microsoft.NET/Framework64/v4.0.30319/csc.exe');
+ const exe=path.join(dir,'DiscoveryFocusHarness.exe');
+ try{
+  const compiled=cp.spawnSync(csc,['/nologo','/target:exe','/main:DiscoveryFocusHarness','/out:'+exe,
+   ...['System.Windows.Forms.dll','System.Drawing.dll','System.Web.Extensions.dll','Accessibility.dll'].map(x=>'/reference:'+x),
+   ...['windows-oneclick/ImAccessibilityApp.cs','windows-oneclick/InstallSafety.cs','tests/DiscoveryFocusHarness.cs'].map(x=>path.join(packaging,x))
+  ],{encoding:'utf8',windowsHide:true,timeout:25000});
+  assert.equal(compiled.status,0,compiled.stdout+compiled.stderr);
+  const run=cp.spawnSync(exe,[],{encoding:'utf8',windowsHide:true,timeout:25000});
+  assert.equal(run.status,0,run.stdout+run.stderr);
+  assert.match(run.stdout,/PASS discovery focuses and names results/);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
