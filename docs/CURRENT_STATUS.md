@@ -12,13 +12,19 @@ The prior Recovery 2.4.5 package adds in-place updating. The recorded physical p
 | Packaged install/uninstall | 23 guarded checks; separate real Windows 11 account also passed the ordinary update, reopen and uninstall paths. |
 | LG picture and sound | Owner confirmed 2.4.4 Windows VM picture and LG-speaker sound, and subsequently reported the laptop installation working. 2.4.5 TV/audio/discovery code and runtime executables are unchanged. |
 | FFmpeg provenance | The specific libzvbi/LittleCMS findings were addressed in the rebuilt runtime; pinned build evidence, notices, source archives and reconstruction instructions are retained. |
-| Accessibility | Real NVDA focus/control/dialog checks were recorded. Discovery completion was not automatically announced in 2.4.4. The 2.4.6 Windows regression checks the accessible result and guarded focus handoff; live speech still needs its own acceptance. Human usability, high contrast and 200% scaling acceptance remain open. |
+| Accessibility | Real NVDA focus/control/dialog checks were recorded. Discovery completion was not automatically announced in 2.4.4. The 2.4.6 clean app-profile retest verified actual focus handoff and an NVDA speech-log announcement. At Windows 200% scaling, Find TVs and the lower activity log received focus and the lower controls scrolled into view. Full human usability and consistent high-contrast styling remain open. |
 | Public installer | Not published. Existing GitHub package releases remain drafts. Source availability is not a claim that a general installer release has passed acceptance. |
 
 ## Recovery 2.4.6 follow-up
 
 - The normal Windows 11 installer updated 2.4.5 to 2.4.6 in a separate account, preserved saved settings, and reopened from the desktop shortcut. All 113 installed files matched the manifest. The guarded installer suite passed 24 checks, including installed-runtime fixtures.
 - On the physical LG OLED55CX6LA, the old local TV address no longer reached the set. Finding, selecting and saving the TV again restored the connection. The receiver reported advancing video and the owner confirmed both the laptop desktop picture and Windows app audio on the TV. Stop completed, logged laptop audio restoration, cleared the pending audio state, and left no streaming listeners. The owner also confirmed that sound returned to the laptop after Stop. This does not imply broader TV support.
+
+### Clean Windows 11 retest
+
+- Installed 2.4.6 through the normal GUI into an empty app-data location in the isolated VM's existing QA Windows account. All 113 installed files verified, with no saved TV settings. This was not an independent customer or an Internet-download test.
+- The clean keyboard/NVDA retest verified that Find TVs held focus before the manual scan, focus moved to the actual results, and NVDA spoke the result. A separate attempt lacking initial focus was inconclusive, not a pass.
+- At verified 200% scale (192 DPI), Find TVs and the lower activity log were focusable; the window scrolled to reveal the lower controls. High contrast kept key controls focusable, but some panels and buttons retained branded colours beside system-themed controls. Full contrast and independent usability are not claimed.
 
 ## Using the current private installer
 
@@ -28,7 +34,7 @@ New users should not be directed through developer commands as an accessible pro
 
 ## Remaining public-installer checks
 
-1. Retest discovery speech on Windows and complete human assistive-technology and display-scaling review.
+1. Finish human accessibility review, including installer usability at 200% and the remaining high-contrast styling. The clean-profile NVDA discovery and 200% control-panel checks are recorded below.
 2. Establish publisher signing and verify the actual Internet-download/SmartScreen experience, without bypassing security prompts.
 3. Host the exact matching FFmpeg source parts and rebuild appendix alongside any authorised binary; verify recipient downloads and checksums.
 4. Recovery 2.4.6 already passed physical picture, TV audio, and audible laptop audio restoration after Stop. Reconnect after finding and saving the changed TV address also passed. This does not verify automatic recovery from a controlled DHCP renewal.
