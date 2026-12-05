@@ -15,6 +15,11 @@ The prior Recovery 2.4.5 package adds in-place updating. The recorded physical p
 | Accessibility | Real NVDA focus/control/dialog checks were recorded. Discovery completion was not automatically announced in 2.4.4. The 2.4.6 Windows regression checks the accessible result and guarded focus handoff; live speech still needs its own acceptance. Human usability, high contrast and 200% scaling acceptance remain open. |
 | Public installer | Not published. Existing GitHub package releases remain drafts. Source availability is not a claim that a general installer release has passed acceptance. |
 
+## Recovery 2.4.6 follow-up
+
+- The normal Windows 11 installer updated 2.4.5 to 2.4.6 in a separate account, preserved saved settings, and reopened from the desktop shortcut. All 113 installed files matched the manifest. The guarded installer suite passed 24 checks, including installed-runtime fixtures.
+- On the physical LG OLED55CX6LA, the old local TV address no longer reached the set. Finding, selecting and saving the TV again restored the connection. The receiver reported advancing video and the owner confirmed both the laptop desktop picture and Windows app audio on the TV. Stop completed, logged laptop audio restoration, cleared the pending audio state, and left no streaming listeners. The owner also confirmed that sound returned to the laptop after Stop. This does not imply broader TV support.
+
 ## Using the current private installer
 
 Existing private-preview testers open the newer installer and choose **Update I'm-accessibility**. If a TV stream is running, use **Stop TV stream** first and wait for laptop sound to return. The updater closes an idle app normally. There is no need to uninstall the previous version. Opening the same installer again offers **Open installed app**.
