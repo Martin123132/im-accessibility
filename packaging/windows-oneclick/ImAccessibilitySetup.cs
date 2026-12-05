@@ -19,7 +19,7 @@ namespace ImAccessibilityInstaller {
   const string PayloadResource="ImAccessibilityInstallerPayload";
   public const string Version="v0.3.21-independent-audio-guard-private-preview";
 #if REBUILT_FFMPEG_PRIVATE
-  public const string BuildId="recovery2.4.6-discovery-20261205";
+  public const string BuildId="recovery2.4.7-contrast-20261205";
 #endif
   public static string LocalData {
    get {string e=Environment.GetEnvironmentVariable("LOCALAPPDATA");
@@ -221,19 +221,17 @@ namespace ImAccessibilityInstaller {
  sealed class InstallerWindow:Form {
   Button install=new Button();CheckBox open=new CheckBox();TextBox output=new TextBox();
   Button close=new Button();bool busy=false;
-  Label destination=new Label();
+  Label destination=new Label(),heading=new Label();
   public InstallerWindow(){
 #if REBUILT_FFMPEG_PRIVATE
-   Text="Install or update I'm-accessibility - Recovery 2.4.6 Private Preview";
+   Text="Install or update I'm-accessibility - Recovery 2.4.7 Private Preview";
 #else
    Text="Install I'm-accessibility - Recovery 2.2 Private Preview";
 #endif
-   BackColor=Color.FromArgb(247,249,251);
-   ForeColor=Color.FromArgb(25,44,59);Font=new Font("Segoe UI",10);
+   Font=new Font("Segoe UI",10);
    StartPosition=FormStartPosition.CenterScreen;Size=new Size(710,455);MinimumSize=new Size(675,430);
-   Controls.Add(new Label{Left=28,Top=22,Width=642,Height=48,
-    Text="I'm-accessibility",Font=new Font("Segoe UI",20,FontStyle.Bold),
-    ForeColor=Color.FromArgb(22,85,129)});
+   heading.SetBounds(28,22,642,48);heading.Text="I'm-accessibility";
+   heading.Font=new Font("Segoe UI",20,FontStyle.Bold);Controls.Add(heading);
    Controls.Add(new Label{Left=30,Top=85,Width=638,Height=58,
     Text="Install the Windows desktop-to-LG-TV app with bundled Node.js and FFmpeg.\r\nNo administrator access needed. TV streaming will NOT start during installation."});
    Controls.Add(new Label{Left=30,Top=157,Width=625,Height=23,Text="Install location:",Font=new Font("Segoe UI",10,FontStyle.Bold)});
@@ -247,9 +245,7 @@ namespace ImAccessibilityInstaller {
    open.AccessibleDescription="Opens the application UI only; it will not start the TV stream.";
    Controls.Add(open);
    install.Text="Install I'm-accessibility";install.SetBounds(30,288,289,49);
-   install.BackColor=Color.FromArgb(14,91,133);install.ForeColor=Color.White;
-   install.Font=new Font("Segoe UI",11,FontStyle.Bold);install.FlatStyle=FlatStyle.Flat;
-   install.FlatAppearance.BorderSize=0;install.TabIndex=1;
+   install.Font=new Font("Segoe UI",11,FontStyle.Bold);install.TabIndex=1;
    install.AccessibleName="Install I'm-accessibility for this Windows user";
    install.AccessibleDescription="Verify bundled files and install the app without starting TV streaming.";
    Controls.Add(install);
@@ -264,6 +260,7 @@ namespace ImAccessibilityInstaller {
    output.AccessibleName="Installation progress and verification messages";
    output.AccessibleDescription="Read-only log of installed files and any errors.";
    Controls.Add(output);
+   ApplyPalette();
    try{
     string action=InstallCore.InstallerAction();
     if(action=="open"){
@@ -281,6 +278,21 @@ namespace ImAccessibilityInstaller {
    FormClosing+=(s,e)=>{if(busy&&e.CloseReason==CloseReason.UserClosing)e.Cancel=true;};
    KeyPreview=true;KeyDown+=(sender,e)=>{if(e.KeyCode==Keys.Escape){Close();e.Handled=true;}};
 
+  }
+  protected override void OnSystemColorsChanged(EventArgs e){
+   base.OnSystemColorsChanged(e);
+   if(heading!=null)ApplyPalette();
+  }
+  void ApplyPalette(){
+   bool contrast=SystemInformation.HighContrast;
+   BackColor=contrast?SystemColors.Window:Color.FromArgb(247,249,251);
+   ForeColor=contrast?SystemColors.WindowText:Color.FromArgb(25,44,59);
+   heading.ForeColor=contrast?SystemColors.WindowText:Color.FromArgb(22,85,129);
+   install.FlatStyle=contrast?FlatStyle.System:FlatStyle.Flat;
+   install.BackColor=contrast?SystemColors.Control:Color.FromArgb(14,91,133);
+   install.ForeColor=contrast?SystemColors.ControlText:Color.White;
+   install.UseVisualStyleBackColor=contrast;
+   install.FlatAppearance.BorderSize=contrast?1:0;
   }
   public object AccessibilityReport(){
    Control[] order={open,install};
