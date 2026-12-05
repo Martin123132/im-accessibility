@@ -18,7 +18,7 @@ The prior Recovery 2.4.5 package adds in-place updating. The recorded physical p
 ## Recovery 2.4.6 follow-up
 
 - The normal Windows 11 installer updated 2.4.5 to 2.4.6 in a separate account, preserved saved settings, and reopened from the desktop shortcut. All 113 installed files matched the manifest. The guarded installer suite passed 24 checks, including installed-runtime fixtures.
-- On the physical LG OLED55CX6LA, the old local TV address no longer reached the set. Finding, selecting and saving the TV again restored the connection. The receiver reported advancing video and the owner confirmed both the laptop desktop picture and Windows app audio on the TV. Stop completed, logged laptop audio restoration, cleared the pending audio state, and left no streaming listeners. Audible laptop output was not independently checked after Stop. This does not imply broader TV support.
+- On the physical LG OLED55CX6LA, the old local TV address no longer reached the set. Finding, selecting and saving the TV again restored the connection. The receiver reported advancing video and the owner confirmed both the laptop desktop picture and Windows app audio on the TV. Stop completed, logged laptop audio restoration, cleared the pending audio state, and left no streaming listeners. The owner also confirmed that sound returned to the laptop after Stop. This does not imply broader TV support.
 
 ## Using the current private installer
 
