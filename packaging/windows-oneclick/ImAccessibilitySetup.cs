@@ -19,7 +19,7 @@ namespace ImAccessibilityInstaller {
   const string PayloadResource="ImAccessibilityInstallerPayload";
   public const string Version="v0.3.21-independent-audio-guard-private-preview";
 #if REBUILT_FFMPEG_PRIVATE
-  public const string BuildId="recovery2.4.5-update-20261111";
+  public const string BuildId="recovery2.4.6-discovery-20261205";
 #endif
   public static string LocalData {
    get {string e=Environment.GetEnvironmentVariable("LOCALAPPDATA");
@@ -224,7 +224,7 @@ namespace ImAccessibilityInstaller {
   Label destination=new Label();
   public InstallerWindow(){
 #if REBUILT_FFMPEG_PRIVATE
-   Text="Install or update I'm-accessibility - Recovery 2.4.5 Private Preview";
+   Text="Install or update I'm-accessibility - Recovery 2.4.6 Private Preview";
 #else
    Text="Install I'm-accessibility - Recovery 2.2 Private Preview";
 #endif

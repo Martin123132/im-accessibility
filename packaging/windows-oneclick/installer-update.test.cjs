@@ -74,7 +74,7 @@ test('Windows update preserves settings, refuses unsafe states and rolls back bo
   let before=resetOld();fs.appendFileSync(path.join(root,'TVFinder.cjs'),' changed');command('--test-update','modified-payload-refused',/could not be verified/);preserved(before);
   before=resetOld();const foreign=path.join(qa,'outside');fs.mkdirSync(foreign);fs.writeFileSync(path.join(foreign,'keep.txt'),'keep');
   const link=path.join(root,'linked');fs.symlinkSync(foreign,link,'junction');command('--test-update','junction-preserved',/Linked/);fs.unlinkSync(link);preserved(before);assert.equal(fs.readFileSync(path.join(foreign,'keep.txt'),'utf8'),'keep');
-  before=resetOld();const future=JSON.parse(before);future.buildId='recovery2.4.6-future';fs.writeFileSync(path.join(root,'installer-manifest.json'),JSON.stringify(future));
+  before=resetOld();const future=JSON.parse(before);future.buildId='recovery99.0.0-future';fs.writeFileSync(path.join(root,'installer-manifest.json'),JSON.stringify(future));
   const futureReceipt=fs.readFileSync(path.join(root,'installer-manifest.json'));command('--test-update','downgrade-refused',/newer version/);preserved(futureReceipt);
   before=resetOld();const held=await helper(path.join(root,'Runtime/node.exe'),[]);command('--test-update','running-service-refused',/service is still closing/);preserved(before);await stopHelper(held);
   const lockSource=path.join(qa,'Lock.cs');fs.writeFileSync(lockSource,'using System.IO; using System.Threading; class Lock {static void Main(string[] a){using(ImAccessibilitySafety.InstallSafety.AcquireInstallLock(a[0])){File.WriteAllText(a[1],"ready");for(int i=0;i<600&&!File.Exists(a[2]);i++)Thread.Sleep(50);}}}');

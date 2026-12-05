@@ -1,6 +1,6 @@
 # Getting started with I’m-accessibility
 
-**Current status:** Recovery 2.4.5 source preview. A private standalone installer has passed Windows VM installation/update checks; there is no approved public installer download. This developer guide reproduces source tests. See [current version and acceptance](CURRENT_STATUS.md).
+**Current status:** Recovery 2.4.6 source preview. Earlier private installers passed Windows VM installation/update checks; there is no approved public installer download. This developer guide reproduces source tests. See [current version and acceptance](CURRENT_STATUS.md).
 
 ## Requirements
 
@@ -15,6 +15,8 @@ Cloning this repository does **not** install or authorise the PC Bridge applicat
 ## First-run television discovery (Windows installer source)
 
 The Windows setup UI includes **Find TVs**, which scans a user-selected trusted local network **before** any TV is paired or settings are saved. It recognises multiple TV and receiver families, while distinguishing a detected device from one with an implemented connection adapter. The installed GUI uses discovery and selection; users do not need to type an IP address.
+
+When you start **Find TVs** from the keyboard, leave focus on the button to go straight to the results when the scan finishes. The results list's accessible name includes the outcome, even if discovery is empty or fails. Use the arrow keys to choose a device or Shift+Tab to try **Find TVs** again. If you move elsewhere during a scan, discovery does not move your focus. It never saves a selection or starts TV playback.
 
 The current owner-tested connection is LG OLED55CX6LA. Other models/brands need a validated adapter and hardware testing; the scanner cannot itself cast to them. See [TV platform support](TV_PLATFORM_SUPPORT.md).
 

@@ -1,131 +1,41 @@
-<div align="center">
-
 # I’m-accessibility
 
-### Your computer. Your pace. Your control.
+**Use your Windows PC from the TV, with a remote you already know.** See the desktop on a bigger screen, move the pointer with a compatible LG Magic Remote, and turn control off without ending the picture. AI help is optional.
 
-**Use your Windows PC from your television, share control with an AI assistant, and decide what happens next.**
+![Illustrated setup flow: a Windows PC sends the desktop over the home network to a television. Mouse control starts off and is enabled from the TV only if you choose.](docs/assets/tv-control-flow.svg)
 
-**Public source preview · Windows-to-TV across brands (LG connection prototype) · Human-led AI assistance**
+[Get started](docs/SETUP.md) · [Check your TV](docs/TV_PLATFORM_SUPPORT.md) · [See what’s verified](docs/CURRENT_STATUS.md) · [Report a setup problem](https://github.com/Martin123132/im-accessibility/issues)
 
-[Current version and acceptance](docs/CURRENT_STATUS.md) · [Get started](docs/SETUP.md) · [Features](docs/FEATURES.md) · [V1 release plan](docs/V1_RELEASE_PLAN.md) · [Safety](docs/SECURITY.md)
+## Can I try it?
 
-</div>
+**Today: a public source preview, not a public installer.** The Windows app has been privately tested with desktop picture, TV-speaker sound and Magic Remote navigation on the **LG OLED55CX6LA**. Check [current status](docs/CURRENT_STATUS.md) for the exact builds and remaining installer checks. The [source setup guide](docs/SETUP.md) runs developer checks; it does not install a ready-to-use TV app.
 
----
+**Finding a TV doesn’t mean it can stream.** Find TVs can detect advertised receivers from several brands, including Samsung, Sony, Roku and Google Cast. Only the LG model above has passed the owner’s playback test. Other models need validation; detected but unsupported receivers are not offered as working connections. [See the platform matrix.](docs/TV_PLATFORM_SUPPORT.md)
 
-## Which version is current?
+## What using it looks like
 
-**11 November source preview: Recovery 2.4.5.** The latest installer supports updating an existing 2.4.4 installation without uninstalling it, while retaining TV pairing, settings, shortcuts and the on-demand audio-safety task. This update was exercised through the ordinary installer UI in a separate Windows 11 VM. The full source suite passed **278 tests, with 2 expected skips and 0 failures**. See the [update evidence and exact installer hash](docs/PRIVATE_UPDATE_2_4_5_2026-11-11.md).
+1. On the Windows PC, choose the trusted local network that your TV uses. Select **Find TVs**, choose your own compatible TV, and save it.
+2. Select **Start desktop on TV**. Approve the connection on the TV if prompted. TV-speaker sound is opt-in.
+3. View your desktop without allowing mouse input, or explicitly enable pointer control from the TV. The permission expires unless you renew it.
+4. Select **Stop TV stream** to end the session. If TV audio was enabled, the app tries to restore laptop sound.
 
-**The latest physical result is Recovery 2.4.4:** the owner confirmed the Windows VM picture and TV-speaker sound on the LG OLED55CX6LA, then reported the laptop installation working. Version 2.4.5 retains the same TV/audio/discovery code and runtime binaries; its new acceptance covers updating, reopening and uninstalling. These results do not establish support for other TV models.
+The TV session does not require Codex. In a separate, optional demonstration, ChatGPT staged a draft in the owner’s Codex conversation and the owner reviewed and sent it with the TV remote. That is not automatic submission, and the separately installed PC Bridge is not bundled here.
 
-**There is no approved public installer download yet.** Source is available for inspection and development. The [rebuilt FFmpeg](docs/FFMPEG_PRIVATE_REBUILD_2026-11-10.md) excludes the libraries identified in the older runtime review, and the matching source/build materials are retained. Remaining public-installer work is recorded explicitly in [current status](docs/CURRENT_STATUS.md): the observed screen-reader discovery announcement gap, broader human accessibility acceptance, signing and the real download experience, and recipient access to the matching third-party sources. Do not use historical draft packages as a supported release.
+## Work on the source
 
-The [October source checkpoint](docs/OWNER_TESTED_LG_SOURCE_2026-10-26.md) and [earlier working-version history](docs/WHAT_IS_WORKING_2026-10-25.md) remain available for comparison.
+[![Safe source verification](https://github.com/Martin123132/im-accessibility/actions/workflows/verify.yml/badge.svg)](https://github.com/Martin123132/im-accessibility/actions/workflows/verify.yml)
 
-## TV brands and first-run discovery
-
-The product is **not intended to be LG-only**. The Windows setup source now has a **Find TVs** option that discovers LG, Samsung, Sony, Roku, Google Cast, Android/Google TV, Amazon Fire TV, AirPlay receivers and other advertised devices without saved pairing credentials.
-
-**Discovery is not casting:** only the LG OLED55CX6LA connection has been owner-tested so far. Unsupported devices appear as *discovered, connection not yet available*. Other protocol adapters are still required before those devices can receive desktop video.
-
-[See supported platforms, detected devices and connection roadmap](docs/TV_PLATFORM_SUPPORT.md). The public one-click executable is not released while third-party binary and installer acceptance requirements remain unresolved.
-
-## What if the computer worked around you?
-
-I’m-accessibility is being built for people who want **more than one way to use their computer**. Instead of staying at a desk, you can put your Windows desktop on the television, navigate it with a familiar remote, and ask an assistant to prepare more involved actions.
-
-**You remain in control.** AI support is optional, permissions are explicit, and pressing Send yourself is a perfectly valid workflow.
-
-The current project joins two independently tested components: a local-network LG television desktop controller and an AI-assisted Codex Conversation Desk.
-
-## What we’ve demonstrated
-
-| Feature | Evidence | Status |
-| --- | --- | --- |
-| Windows desktop on an LG television | H.264/HLS session, owner-tested remote navigation | **Working prototype** |
-| Magic Remote pointer, click and scroll | Clickable desktop preview, fallback controls | **Demonstrated** |
-| Time-limited PC control | Mouse starts OFF; renewable 10-minute permission lease | **Verified prototype** |
-| TV session recovery | Four-hour viewing session, Stop and Resume, rotated credentials | **Verified prototype** |
-| Codex Conversation Desk | Exact-thread selector, durable drafts and review interface | **Prototype** |
-| ChatGPT prepares text in Codex | Owner reviewed and sent the instruction with the TV remote | **Demonstrated live** |
-| Automatic submission into the selected Codex window | Foreground UI ↔ persistent API thread matching unresolved | **Not yet verified** |
-| Voice, music, video apps and games | Defined for the edge-testing programme | **Planned** |
-
-**One real example:** ChatGPT inserted an instruction into the *stokes* Codex conversation on the laptop. The owner pressed Send using the LG Magic Remote. Codex received it and began working. The assistant did not claim to submit the message itself.
-
-## How shared control works
-
-~~~text
-               I’M-ACCESSIBILITY
-                       |
-           +-----------+-----------+
-           |                       |
-     CONTROL IT YOURSELF       ASK FOR HELP
-           |                       |
-      LG Magic Remote            ChatGPT
-           |                       |
-      TV desktop view           PC Bridge
-           |                       |
-      Bounded mouse            Windows actions
-           |                       |
-           +-------- Windows PC ---+
-                                  |
-                             Codex Desk
-                          (draft and review)
-~~~
-
-The television can keep showing the desktop while mouse-control permission expires. The owner can pause input or end the session. AI-prepared actions are separate from direct remote navigation.
-
-## Start exploring
-
-| | |
-| --- | --- |
-| [Setup](docs/SETUP.md) | Prerequisites, source checkout and local test commands |
-| [Features](docs/FEATURES.md) | What works now, what is only a prototype, what is planned |
-| [TV platform support](docs/TV_PLATFORM_SUPPORT.md) | Multi-brand discovery, connection status and adapter roadmap |
-| [Architecture](docs/ARCHITECTURE.md) | TV, Windows, ChatGPT, PC Bridge and Codex boundaries |
-| [Accessibility](docs/ACCESSIBILITY.md) | Design principles, control alternatives and testing goals |
-| [Testing](docs/TESTING.md) | Reproducible tests and real hardware evidence |
-| [V1 release plan](docs/V1_RELEASE_PLAN.md) | The acceptance gates for a product people can actually install |
-| [Security & privacy](docs/SECURITY.md) | Owner permissions, private-network assumptions and recoverability |
-| [Changelog](CHANGELOG.md) | Product repository milestones |
-
-## Test the source preview
-
-**This repository has no approved one-click installer download.** The Windows graphical installer and owner task/control-panel implementations are provided as **source previews**; local unsigned binaries remain private. The separately installed PC Bridge application, the owner's LG pairing, Windows task and local device settings are not included in the repository.
-
-On Windows with Node.js 24 installed:
+On Windows with Git and Node.js 24:
 
 ~~~powershell
 git clone https://github.com/Martin123132/im-accessibility.git
 cd im-accessibility
 npm.cmd ci --prefix tv-reliability-v0.5/cast --ignore-scripts
 npm.cmd run doctor
+npm.cmd run check:source
 npm.cmd test
 ~~~
 
-The read-only doctor reports local prerequisites; the test runner executes only the known safe suites. It will not submit a Codex message, pair a TV or start desktop control. See [Testing](docs/TESTING.md) for the baseline results. Tests do not start research work or submit Codex messages. The Codex Desk can be started separately once an installed Codex CLI is configured.
+These checks don’t pair a TV, start a stream, grant PC control or submit a Codex message. See [test coverage](docs/TESTING.md), [the design](docs/ARCHITECTURE.md), and [the release checklist](docs/V1_RELEASE_PLAN.md). If you report a discovery problem, include your TV model, Windows version and what the app showed, but leave out IP addresses, pairing data and desktop screenshots containing personal information.
 
-## Licence and commercial use
-
-**Use I’m-accessibility for personal and other qualifying non-commercial purposes** under the [PolyForm Noncommercial License 1.0.0](LICENSE) and its [Required Notice](NOTICE.md).
-
-Repackaging or selling the original project, offering it as part of a paid service, or other commercial exploitation requires a **separate written licence** from **TWO HANDS NETWORK LTD**. Commercial enquiries: **glyn@twohandsnetwork.co.uk**.
-
-Third-party software retains its own licence terms; the PolyForm licence does not replace them.
-
----
-
-## Where we’re going
-
-**V1 should be a product, not a folder of scripts.** We’re working toward an understandable installer, clear device setup, a single control/status experience, accessible navigation, verifiable instructions and tested recovery when something goes wrong.
-
-Apple Music, YouTube, supported streaming services, checkers, Worms and more demanding games are useful **edge tests**, not features we're pretending already work.
-
-[See exactly what must pass before v1 ships →](docs/V1_RELEASE_PLAN.md)
-
----
-
-**Release status:** Public source preview in v1 development. The original verified source snapshot is preserved at **v0.1.0-private-preview**. This repository does not include the full installed PC Bridge application, does not grant remote access by itself, and is not a general-release installer.
+Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) with its [Required Notice](NOTICE.md). Commercial use requires a separate written licence from TWO HANDS NETWORK LTD; contact **glyn@twohandsnetwork.co.uk**. Third-party components retain their own licence terms.
