@@ -10,13 +10,14 @@
 | Packaged install/uninstall | 24 guarded checks on 2.4.7; normal GUI clean-profile install verified in the Windows 11 VM. |
 | LG picture and sound | Recovery 2.4.6 passed the physical LG OLED55CX6LA picture, TV sound, and audible laptop sound after Stop. Recovery 2.4.7 does not change TV/audio code. |
 | FFmpeg provenance | The specific libzvbi/LittleCMS findings were addressed in the rebuilt runtime; pinned build evidence, notices, source archives and reconstruction instructions are retained. |
-| Accessibility | Tested Windows contrast theme with both windows open, plus app startup in contrast mode. NVDA read the Find TVs result in contrast mode. The 2.4.6 control panel was checked at 200% scale. |
+| Accessibility | Tested Windows contrast theme with both windows open, plus app startup in contrast mode. NVDA read the Find TVs result in contrast mode. Setup (2.4.7) and the control panel (2.4.6) had their key controls checked at 200% scale. |
 | Public installer | Not published. Existing GitHub package releases remain drafts. Source availability is not a claim that a general installer release has passed acceptance. |
 
 ## Recovery 2.4.7 follow-up
 
 - In a Windows 11 QA VM, switched on the system contrast theme while Setup was open, installed through the normal GUI into a clean app-data folder, and verified the hashes and sizes of all 113 installed files. No saved TV settings were created.
 - Opened the installed app while contrast mode was already on, then switched to normal, back to contrast, and back to normal without restarting the app. Screen captures matched the system window colour, with no residual branded primary-button colour in contrast mode. In contrast mode, keyboard activation of Find TVs moved focus to the results and NVDA spoke the result. This checks one Windows contrast palette, not a full independent usability audit.
+- At Windows 200% (192 DPI, 2560 × 1440), the installer checkbox, Install button, Close button and progress log were visible and accepted keyboard focus. This was a layout and focus check, not a second installation or a human usability study.
 - The 24 guarded installer checks passed, including runtime checks and install/uninstall safety. This palette change does not change the TV or audio behaviour tested on 2.4.6.
 
 ## Recovery 2.4.6 follow-up
@@ -38,7 +39,7 @@ New users should not be directed through developer commands as an accessible pro
 
 ## Remaining public-installer checks
 
-1. Before any broader accessibility claim, finish an independent human usability review. Installer layout at 200% has not yet been verified.
+1. Before any broader accessibility claim, finish an independent human usability review.
 2. Establish publisher signing and verify the actual Internet-download/SmartScreen experience, without bypassing security prompts.
 3. Host the exact matching FFmpeg source parts and rebuild appendix alongside any authorised binary; verify recipient downloads and checksums.
 4. Recovery 2.4.6 already passed physical picture, TV audio, and audible laptop audio restoration after Stop. Reconnect after finding and saving the changed TV address also passed. This does not verify automatic recovery from a controlled DHCP renewal.
