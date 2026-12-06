@@ -1,19 +1,24 @@
 # Current version and acceptance
 
-**Recovery 2.4.6 is the current private installer candidate.** It fixes first-run focus after a manual Find TVs scan. The results list exposes the result count or error without selecting a TV; moving elsewhere during a scan keeps focus where you left it. The Windows source suite passed 279 checks with two expected live-stream skips and no failures. The candidate bundled 113 verified files. This is not a published installer or a new physical TV compatibility claim.
-
-The prior Recovery 2.4.5 package adds in-place updating. The recorded physical picture and speaker result below is from Recovery 2.4.4. GitHub source updates do not replace an existing installation.
+**Recovery 2.4.7 is the current private installer candidate.** When Windows contrast mode is on, the desktop app and installer use Windows colours instead of the branded backgrounds and primary buttons. The normal palette returns when contrast mode is turned off. The candidate installs 113 verified files and remains unsigned and unpublished. The tested physical TV is still the LG OLED55CX6LA; this is not a new compatibility claim.
 
 | Item | Latest evidence |
 | --- | --- |
 | Update without uninstalling | 2.4.4 to 2.4.5 passed through the normal Windows 11 VM installer UI; settings, pairing, shortcuts, uninstall registration and the idle audio task were preserved. |
-| Source regression | 278 passed, 2 expected live-HLS skips, 0 failures. |
-| Update guards | 18 checks, including active-session refusal, preserved settings, concurrent update refusal and rollback after both replacement stages. |
-| Packaged install/uninstall | 23 guarded checks; separate real Windows 11 account also passed the ordinary update, reopen and uninstall paths. |
-| LG picture and sound | Owner confirmed 2.4.4 Windows VM picture and LG-speaker sound, and subsequently reported the laptop installation working. 2.4.5 TV/audio/discovery code and runtime executables are unchanged. |
+| Source regression | 279 passed, 2 expected live-HLS skips, 0 failures on Windows. |
+| Update guards | Active-session refusal, settings preservation, concurrent update refusal and rollback at both replacement stages passed. |
+| Packaged install/uninstall | 24 guarded checks on 2.4.7; normal GUI clean-profile install verified in the Windows 11 VM. |
+| LG picture and sound | Recovery 2.4.6 passed the physical LG OLED55CX6LA picture, TV sound, and audible laptop sound after Stop. Recovery 2.4.7 does not change TV/audio code. |
 | FFmpeg provenance | The specific libzvbi/LittleCMS findings were addressed in the rebuilt runtime; pinned build evidence, notices, source archives and reconstruction instructions are retained. |
-| Accessibility | Real NVDA focus/control/dialog checks were recorded. Discovery completion was not automatically announced in 2.4.4. The 2.4.6 clean app-profile retest verified actual focus handoff and an NVDA speech-log announcement. At Windows 200% scaling, Find TVs and the lower activity log received focus and the lower controls scrolled into view. Full human usability and consistent high-contrast styling remain open. |
+| Accessibility | Tested Windows contrast theme with both windows open, plus app startup in contrast mode. NVDA read the Find TVs result in contrast mode. Setup (2.4.7) and the control panel (2.4.6) had their key controls checked at 200% scale. |
 | Public installer | Not published. Existing GitHub package releases remain drafts. Source availability is not a claim that a general installer release has passed acceptance. |
+
+## Recovery 2.4.7 follow-up
+
+- In a Windows 11 QA VM, switched on the system contrast theme while Setup was open, installed through the normal GUI into a clean app-data folder, and verified the hashes and sizes of all 113 installed files. No saved TV settings were created.
+- Opened the installed app while contrast mode was already on, then switched to normal, back to contrast, and back to normal without restarting the app. Screen captures matched the system window colour, with no residual branded primary-button colour in contrast mode. In contrast mode, keyboard activation of Find TVs moved focus to the results and NVDA spoke the result. This checks one Windows contrast palette, not a full independent usability audit.
+- At Windows 200% (192 DPI, 2560 × 1440), the installer checkbox, Install button, Close button and progress log were visible and accepted keyboard focus. This was a layout and focus check, not a second installation or a human usability study.
+- The 24 guarded installer checks passed, including runtime checks and install/uninstall safety. This palette change does not change the TV or audio behaviour tested on 2.4.6.
 
 ## Recovery 2.4.6 follow-up
 
@@ -24,17 +29,17 @@ The prior Recovery 2.4.5 package adds in-place updating. The recorded physical p
 
 - Installed 2.4.6 through the normal GUI into an empty app-data location in the isolated VM's existing QA Windows account. All 113 installed files verified, with no saved TV settings. This was not an independent customer or an Internet-download test.
 - The clean keyboard/NVDA retest verified that Find TVs held focus before the manual scan, focus moved to the actual results, and NVDA spoke the result. A separate attempt lacking initial focus was inconclusive, not a pass.
-- At verified 200% scale (192 DPI), Find TVs and the lower activity log were focusable; the window scrolled to reveal the lower controls. High contrast kept key controls focusable, but some panels and buttons retained branded colours beside system-themed controls. Full contrast and independent usability are not claimed.
+- At verified 200% scale (192 DPI), Find TVs and the lower activity log were focusable; the window scrolled to reveal the lower controls. In 2.4.6, some panels and buttons retained branded colours beside system-themed controls; the scoped contrast fix is in 2.4.7.
 
 ## Using the current private installer
 
-Existing private-preview testers open the newer installer and choose **Update I'm-accessibility**. If a TV stream is running, use **Stop TV stream** first and wait for laptop sound to return. The updater closes an idle app normally. There is no need to uninstall the previous version. Opening the same installer again offers **Open installed app**.
+GitHub source updates do not replace an existing installation. Existing private-preview testers open the newer installer and choose **Update I'm-accessibility**. If a TV stream is running, use **Stop TV stream** first and wait for laptop sound to return. The updater closes an idle app normally. There is no need to uninstall the previous version. Opening the same installer again offers **Open installed app**.
 
 New users should not be directed through developer commands as an accessible product-installation flow. The source [setup guide](SETUP.md) is for developers until an accepted public installer is available.
 
 ## Remaining public-installer checks
 
-1. Finish human accessibility review, including installer usability at 200% and the remaining high-contrast styling. The clean-profile NVDA discovery and 200% control-panel checks are recorded below.
+1. Before any broader accessibility claim, finish an independent human usability review.
 2. Establish publisher signing and verify the actual Internet-download/SmartScreen experience, without bypassing security prompts.
 3. Host the exact matching FFmpeg source parts and rebuild appendix alongside any authorised binary; verify recipient downloads and checksums.
 4. Recovery 2.4.6 already passed physical picture, TV audio, and audible laptop audio restoration after Stop. Reconnect after finding and saving the changed TV address also passed. This does not verify automatic recovery from a controlled DHCP renewal.

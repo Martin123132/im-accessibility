@@ -109,6 +109,8 @@ if(op=="start"&&File.Exists(encoderProfile)){
   CheckBox confirm=new CheckBox(),sound=new CheckBox();
   Button find=new Button(),save=new Button(),start=new Button(),stop=new Button(),status=new Button(),uninstall=new Button();
   Label state=new Label();
+  readonly List<Label> sectionLabels=new List<Label>(),bodyLabels=new List<Label>();
+  readonly Panel bar=new Panel(),second=new Panel();
    bool scanning=false,allowClose=false,editingSetup=false,initializing=false,setupIdle=true;
    string previousSettingsHash;
    readonly System.Windows.Forms.Timer presentationPoll=new System.Windows.Forms.Timer();
@@ -121,18 +123,17 @@ if(op=="start"&&File.Exists(encoderProfile)){
    currentKeyboardFocus=currentFocus??(()=>ContainsFocus?ActiveControl:null);
    moveKeyboardFocus=moveFocus??(control=>{if(control.CanFocus)control.Focus();});
 #if REBUILT_FFMPEG_PRIVATE
-   Text="I'm-accessibility - Recovery 2.4.6 Private Preview";
+   Text="I'm-accessibility - Recovery 2.4.7 Private Preview";
 #else
    Text="I'm-accessibility - Recovery 2.2 Private Preview";
 #endif
    Font=new Font("Segoe UI",10);
-   BackColor=Color.FromArgb(247,249,250);ForeColor=Color.FromArgb(28,42,56);
    Size=new Size(780,830);MinimumSize=new Size(700,570);
    StartPosition=FormStartPosition.CenterScreen;AutoScaleMode=AutoScaleMode.Font;
    AutoScroll=true;AutoScrollMinSize=new Size(735,815);
    AddLabel("I'm-accessibility",28,20,690,44,20,true);
    AddLabel("Find a television on your Wi-Fi. No IP address to type.",30,74,690,27);
-   Panel bar=new Panel{Left=28,Top=109,Width=694,Height=2,BackColor=Color.Silver};Controls.Add(bar);
+   bar.SetBounds(28,109,694,2);Controls.Add(bar);
    AddLabel("1   FIND YOUR TV",28,130,680,27,11,true);
    AddLabel("PC network",30,174,117,25);
    adapters.SetBounds(156,169,547,33);adapters.DropDownStyle=ComboBoxStyle.DropDownList;Controls.Add(adapters);
@@ -149,7 +150,7 @@ if(op=="start"&&File.Exists(encoderProfile)){
    save.Text="Save selected TV";save.SetBounds(155,518,203,43);Primary(save);
    save.Enabled=false;save.Click+=(s,e)=>Save();Controls.Add(save);
    state.SetBounds(366,518,350,58);state.Text="Checking setup...";Controls.Add(state);
-   Panel second=new Panel{Left=28,Top=582,Width=694,Height=2,BackColor=Color.Silver};Controls.Add(second);
+   second.SetBounds(28,582,694,2);Controls.Add(second);
    AddLabel("2   USE YOUR TV",28,599,675,28,11,true);
    sound.SetBounds(29,635,675,29);
    sound.Text="Enable TV speaker sound (may temporarily mute laptop speakers)";
@@ -196,6 +197,8 @@ if(op=="start"&&File.Exists(encoderProfile)){
    log.TabIndex=11;log.TabStop=true;log.AccessibleName="TV application activity and status messages";
    log.AccessibleDescription="Read-only log of setup, discovery, and streaming status.";
    state.AccessibleName="LG television setup status";
+   ApplyPalette();
+   Microsoft.Win32.SystemEvents.UserPreferenceChanged+=OnUserPreferenceChanged;
        presentationPoll.Interval=1800;
     presentationPoll.Tick+=(sender,e)=>ProbeDesktopReady();
     healthPoll.Interval=4000;healthPoll.Tick+=(s,e)=>Status();
@@ -236,12 +239,43 @@ if(op=="start"&&File.Exists(encoderProfile)){
     allTabStops=allTabStops,controlCount=records.Count,controls=records};
   }
   void AddLabel(string text,int x,int y,int w,int h,int pt=10,bool strong=false){
-   Controls.Add(new Label{Left=x,Top=y,Width=w,Height=h,Text=text,
-    Font=new Font("Segoe UI",pt,strong?FontStyle.Bold:FontStyle.Regular),
-    ForeColor=strong?Color.FromArgb(24,75,112):Color.FromArgb(34,48,61)});
+   var label=new Label{Left=x,Top=y,Width=w,Height=h,Text=text,
+    Font=new Font("Segoe UI",pt,strong?FontStyle.Bold:FontStyle.Regular)};
+   (strong?sectionLabels:bodyLabels).Add(label);
+   Controls.Add(label);
   }
-  static void Primary(Button b){b.BackColor=Color.FromArgb(17,94,142);b.ForeColor=Color.White;
-   b.FlatStyle=FlatStyle.Flat;b.FlatAppearance.BorderSize=0;b.Font=new Font("Segoe UI",10,FontStyle.Bold);}
+  static void Primary(Button b){b.Font=new Font("Segoe UI",10,FontStyle.Bold);}
+  protected override void OnSystemColorsChanged(EventArgs e){
+   base.OnSystemColorsChanged(e);
+   if(sectionLabels!=null)ApplyPalette();
+  }
+  protected override void Dispose(bool disposing){
+   if(disposing)Microsoft.Win32.SystemEvents.UserPreferenceChanged-=OnUserPreferenceChanged;
+   base.Dispose(disposing);
+  }
+  void OnUserPreferenceChanged(object sender,Microsoft.Win32.UserPreferenceChangedEventArgs e){
+   if(!IsHandleCreated||IsDisposed)return;
+   // Read the contrast flag after Windows Forms has processed the notification.
+   try{BeginInvoke(new Action(()=>{if(!IsDisposed)ApplyPalette();}));}
+   catch(InvalidOperationException){/* Window closed during notification. */}
+  }
+  void ApplyPalette(){
+   bool contrast=SystemInformation.HighContrast;
+   BackColor=contrast?Color.FromArgb(SystemColors.Window.ToArgb()):Color.FromArgb(247,249,250);
+   ForeColor=contrast?Color.FromArgb(SystemColors.WindowText.ToArgb()):Color.FromArgb(28,42,56);
+   foreach(var label in sectionLabels)label.ForeColor=contrast?Color.FromArgb(SystemColors.WindowText.ToArgb()):Color.FromArgb(24,75,112);
+   foreach(var label in bodyLabels)label.ForeColor=contrast?Color.FromArgb(SystemColors.WindowText.ToArgb()):Color.FromArgb(34,48,61);
+   bar.BackColor=second.BackColor=contrast?Color.FromArgb(SystemColors.WindowText.ToArgb()):Color.Silver;
+   foreach(var b in new[]{find,save,start}){
+    // System rendering supplies the user's button, disabled and keyboard-focus colours.
+    b.FlatStyle=contrast?FlatStyle.System:FlatStyle.Flat;
+    b.BackColor=contrast?SystemColors.Control:Color.FromArgb(17,94,142);
+    b.ForeColor=contrast?SystemColors.ControlText:Color.White;
+    b.UseVisualStyleBackColor=contrast;
+    b.FlatAppearance.BorderSize=contrast?1:0;
+   }
+   Invalidate(true);
+  }
   void Log(string message){log.AppendText("\r\n"+DateTime.Now.ToString("HH:mm:ss")+"  "+message);}
   void Initialize(){
    initializing=true;
