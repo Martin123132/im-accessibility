@@ -1,6 +1,6 @@
 # Getting started with I’m-accessibility
 
-**Current status:** Recovery 2.4.6 source preview. Earlier private installers passed Windows VM installation/update checks; there is no approved public installer download. This developer guide reproduces source tests. See [current version and acceptance](CURRENT_STATUS.md).
+**Current status:** Recovery 2.4.7 source preview. Earlier private installers passed Windows VM installation/update checks; there is no approved public installer download. This developer guide reproduces source tests. See [current version and acceptance](CURRENT_STATUS.md).
 
 ## Requirements
 
